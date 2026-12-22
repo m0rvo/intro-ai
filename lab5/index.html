@@ -1,0 +1,41 @@
+<!doctype html><html lang="ru"><meta charset="utf-8"><title>Интеллектуальный помощник</title>
+<style>body{font-family:sans-serif;max-width:640px;margin:2em auto;padding:0 1em}textarea{width:100%}#chat p{white-space:pre-wrap}</style>
+<h1>Интеллектуальный помощник</h1>
+<textarea id="q" rows="3" placeholder="Ваш вопрос"></textarea>
+<label>Температура <input id="t" type="number" value="0.7" min="0" max="2" step="0.1"></label>
+<label>Макс. токенов <input id="n" type="number" value="300"></label>
+<button id="send">Отправить</button> <button id="clear">Очистить историю</button>
+<div id="chat"></div>
+<script>
+// История чата хранится в браузере и целиком передаётся модели
+let history = JSON.parse(localStorage.getItem('chat') || '[]');
+const $ = id => document.getElementById(id);
+function render() {
+  $('chat').replaceChildren(...history.map(m => {
+    const p = document.createElement('p');
+    p.textContent = (m.role === 'user' ? 'Вы: ' : 'ИИ: ') + m.content;
+    return p;
+  }));
+}
+$('send').onclick = async () => {
+  const text = $('q').value.trim();
+  if (!text) return;
+  history.push({role: 'user', content: text}); render();
+  $('send').disabled = true;
+  try {
+    // Запрос к локальному API Ollama
+    const res = await fetch('http://localhost:11434/api/chat', {method: 'POST', body: JSON.stringify({
+      model: 'qwen2.5:3b', messages: history, stream: false,
+      options: {temperature: +$('t').value, num_predict: +$('n').value}})});
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    history.push({role: 'assistant', content: (await res.json()).message.content});
+    localStorage.setItem('chat', JSON.stringify(history));
+    $('q').value = ''; render();
+  } catch (e) {
+    history.pop(); render();
+    alert('Не удалось получить ответ. Проверьте, что Ollama запущена и модель скачана. ' + e.message);
+  } finally { $('send').disabled = false; }
+};
+$('clear').onclick = () => { history = []; localStorage.removeItem('chat'); render(); };
+render();
+</script></html>
