@@ -10,4 +10,4 @@
 Скриншоты: папка `screenshots`.
 
 ## Подключение к Yandex GPT
-В `.env` (образец — `.env.example`) указываются токен бота, API-ключ и идентификатор каталога Yandex Cloud. Для локальной модели: `LLM_PROVIDER=ollama`.
+В `.env` (образец — `.env.example`) указываются токен бота, API-ключ и идентификатор каталога Yandex Cloud. 
