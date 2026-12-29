@@ -8,4 +8,4 @@
 Открыть http://127.0.0.1:5000. Скриншоты: папка `screenshots`.
 
 ## Подключение к Yandex GPT
-Создать файл `.env` по образцу `.env.example` (API-ключ из Yandex AI Studio и идентификатор каталога). Для локальной модели вместо этого указать `LLM_PROVIDER=ollama`.
+Создать файл `.env` по образцу `.env.example` (API-ключ из Yandex AI Studio и идентификатор каталога). 
